@@ -4,6 +4,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
 from app.models import User, Evaluation, EvaluationTemplate, EvaluationItem, EvaluationResult, KpiRule, Position, Department
 from app.models.evaluation import EvaluationPeriodType, EvaluationStatus, EvaluationType
+from app.models.user import UserStatus
 from app.routes.system import admin_required
 
 evaluation_bp = Blueprint('evaluation', __name__)
@@ -304,7 +305,7 @@ def publish_evaluation(ev_id):
     if evaluation.status != EvaluationStatus.DRAFT:
         return jsonify({'error': '只能发布草稿状态的考评活动'}), 400
     
-    employee_query = User.query.filter(User.status == 'active')
+    employee_query = User.query.filter(User.status == UserStatus.ACTIVE)
     
     if evaluation.target_department_ids:
         employee_query = employee_query.filter(User.department_id.in_(evaluation.target_department_ids))
@@ -564,3 +565,113 @@ def get_evaluation_results(ev_id):
         'current_page': page,
         'data': [result.to_dict() for result in pagination.items]
     }), 200
+
+
+@evaluation_bp.route('/evaluations/<int:ev_id>/start-manager-eval', methods=['POST'])
+@admin_required
+def start_manager_eval(ev_id):
+    evaluation = Evaluation.query.get(ev_id)
+    
+    if not evaluation:
+        return jsonify({'error': '考评活动不存在'}), 404
+    
+    if evaluation.status != EvaluationStatus.SELF_EVALUATING:
+        return jsonify({'error': '考评活动不在自评阶段'}), 400
+    
+    evaluation.status = EvaluationStatus.MANAGER_EVALUATING
+    db.session.commit()
+    
+    return jsonify({
+        'message': '上级考评阶段已开始',
+        'evaluation': evaluation.to_dict()
+    }), 200
+
+
+@evaluation_bp.route('/evaluations/<int:ev_id>/start-calibrating', methods=['POST'])
+@admin_required
+def start_calibrating(ev_id):
+    evaluation = Evaluation.query.get(ev_id)
+    
+    if not evaluation:
+        return jsonify({'error': '考评活动不存在'}), 404
+    
+    if evaluation.status != EvaluationStatus.MANAGER_EVALUATING:
+        return jsonify({'error': '考评活动不在上级考评阶段'}), 400
+    
+    evaluation.status = EvaluationStatus.CALIBRATING
+    db.session.commit()
+    
+    return jsonify({
+        'message': '校准阶段已开始',
+        'evaluation': evaluation.to_dict()
+    }), 200
+
+
+@evaluation_bp.route('/evaluations/<int:ev_id>/cancel', methods=['POST'])
+@admin_required
+def cancel_evaluation(ev_id):
+    evaluation = Evaluation.query.get(ev_id)
+    
+    if not evaluation:
+        return jsonify({'error': '考评活动不存在'}), 404
+    
+    if evaluation.status == EvaluationStatus.COMPLETED:
+        return jsonify({'error': '已完成的考评活动无法取消'}), 400
+    
+    evaluation.status = EvaluationStatus.CANCELLED
+    db.session.commit()
+    
+    return jsonify({
+        'message': '考评活动已取消',
+        'evaluation': evaluation.to_dict()
+    }), 200
+
+
+@evaluation_bp.route('/period-types', methods=['GET'])
+@jwt_required()
+def get_period_types():
+    type_labels = {
+        EvaluationPeriodType.MONTHLY: '月度',
+        EvaluationPeriodType.QUARTERLY: '季度',
+        EvaluationPeriodType.HALF_YEARLY: '半年',
+        EvaluationPeriodType.YEARLY: '年度',
+        EvaluationPeriodType.CUSTOM: '自定义'
+    }
+    return jsonify([
+        {'value': t.value, 'label': type_labels[t]}
+        for t in EvaluationPeriodType
+    ]), 200
+
+
+@evaluation_bp.route('/evaluation-types', methods=['GET'])
+@jwt_required()
+def get_evaluation_types():
+    type_labels = {
+        EvaluationType.REGULAR: '常规考评',
+        EvaluationType.PROMOTION: '晋升考评',
+        EvaluationType.PROBATION: '试用期考评',
+        EvaluationType.ANNUAL: '年度考评'
+    }
+    return jsonify([
+        {'value': t.value, 'label': type_labels[t]}
+        for t in EvaluationType
+    ]), 200
+
+
+@evaluation_bp.route('/statuses', methods=['GET'])
+@jwt_required()
+def get_statuses():
+    status_labels = {
+        EvaluationStatus.DRAFT: '草稿',
+        EvaluationStatus.PUBLISHED: '已发布',
+        EvaluationStatus.SELF_EVALUATING: '自评中',
+        EvaluationStatus.PEER_EVALUATING: '互评中',
+        EvaluationStatus.MANAGER_EVALUATING: '上级考评中',
+        EvaluationStatus.CALIBRATING: '校准中',
+        EvaluationStatus.COMPLETED: '已完成',
+        EvaluationStatus.CANCELLED: '已取消'
+    }
+    return jsonify([
+        {'value': s.value, 'label': status_labels[s]}
+        for s in EvaluationStatus
+    ]), 200

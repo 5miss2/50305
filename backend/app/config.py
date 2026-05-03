@@ -21,9 +21,8 @@ class BaseConfig:
 class DevelopmentConfig(BaseConfig):
     DEBUG = True
     
-    # MySQL数据库配置
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
-        'mysql+pymysql://root:password@localhost:3306/performance_evaluation?charset=utf8mb4'
+        'sqlite:///performance_evaluation.db'
     
     SQLALCHEMY_ECHO = True
 

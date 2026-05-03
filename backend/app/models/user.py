@@ -38,7 +38,11 @@ class User(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
-    department = db.relationship('Department', back_populates='employees')
+    department = db.relationship(
+        'Department',
+        foreign_keys=[department_id],
+        back_populates='employees'
+    )
     position = db.relationship('Position', back_populates='employees')
     manager = db.relationship('User', remote_side=[id], backref='subordinates')
     

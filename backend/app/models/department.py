@@ -19,8 +19,16 @@ class Department(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     parent = db.relationship('Department', remote_side=[id], backref='children')
-    manager = db.relationship('User', foreign_keys=[manager_id], backref='managed_departments')
-    employees = db.relationship('User', back_populates='department')
+    manager = db.relationship(
+        'User',
+        foreign_keys=[manager_id],
+        backref='managed_departments'
+    )
+    employees = db.relationship(
+        'User',
+        foreign_keys='User.department_id',
+        back_populates='department'
+    )
     
     def to_dict(self, include_children=False):
         result = {

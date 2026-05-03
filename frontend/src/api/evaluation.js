@@ -129,3 +129,45 @@ export function getEvaluationResults(evaluationId, params) {
     params
   })
 }
+
+export function startManagerEval(id) {
+  return request({
+    url: `/evaluation/evaluations/${id}/start-manager-eval`,
+    method: 'post'
+  })
+}
+
+export function startCalibrating(id) {
+  return request({
+    url: `/evaluation/evaluations/${id}/start-calibrating`,
+    method: 'post'
+  })
+}
+
+export function cancelEvaluation(id) {
+  return request({
+    url: `/evaluation/evaluations/${id}/cancel`,
+    method: 'post'
+  })
+}
+
+export function getPeriodTypes() {
+  return request({
+    url: '/evaluation/period-types',
+    method: 'get'
+  })
+}
+
+export function getEvaluationTypes() {
+  return request({
+    url: '/evaluation/evaluation-types',
+    method: 'get'
+  })
+}
+
+export function getStatuses() {
+  return request({
+    url: '/evaluation/statuses',
+    method: 'get'
+  })
+}
