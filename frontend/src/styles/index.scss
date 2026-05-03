@@ -1,0 +1,93 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
+  font-size: 14px;
+  color: #333;
+  background-color: #f5f7fa;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+.el-main {
+  background-color: #f5f7fa;
+  padding: 20px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.page-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.search-form {
+  background: #fff;
+  padding: 20px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+}
+
+.table-container {
+  background: #fff;
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.pagination-container {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dialog-footer {
+  text-align: right;
+}
+
+.status-tag {
+  margin-right: 5px;
+}
+
+.level-S {
+  background-color: #FFD700 !important;
+  color: #fff !important;
+}
+
+.level-A {
+  background-color: #00BFFF !important;
+  color: #fff !important;
+}
+
+.level-B {
+  background-color: #32CD32 !important;
+  color: #fff !important;
+}
+
+.level-C {
+  background-color: #FFA500 !important;
+  color: #fff !important;
+}
+
+.level-D {
+  background-color: #FF4500 !important;
+  color: #fff !important;
+}
