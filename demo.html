@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">22
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业绩效考核考评平台</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.3.11/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.2/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/element-plus@2.4.4/dist/index.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .app-container {
+            min-height: 100vh;
+        }
+        .login-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 420px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .login-header h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .login-header p {
+            color: #999;
+            font-size: 14px;
+        }
+        .main-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 220px;
+            background: #304156;
+            color: #bfcbd9;
+        }
+        .sidebar-logo {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #3a4a5b;
+            padding: 0 15px;
+        }
+        .sidebar-logo h2 {
+            color: #fff;
+            font-size: 18px;
+            margin-left: 10px;
+        }
+        .menu-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        .menu-item:hover, .menu-item.active {
+            background: #263445;
+            color: #409EFF;
+        }
+        .menu-item .icon {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f5f7fa;
+        }
+        .header {
+            height: 60px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        .header .user-info {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .page-card {
+            background: #fff;
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+        }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #fff;
+        }
+        .stat-icon.user { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .stat-icon.dept { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .stat-icon.eval { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .stat-icon.ind { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .stat-info {
+            margin-left: 20px;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #303133;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #909399;
+            margin-top: 5px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #303133;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #409EFF;
+            display: inline-block;
+        }
+        .workflow-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 30px;
+        }
+        .workflow-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+        .workflow-line {
+            position: absolute;
+            top: 24px;
+            left: 10%;
+            right: 10%;
+            height: 4px;
+            background: #e4e7ed;
+            z-index: 1;
+        }
+        .workflow-line-active {
+            position: absolute;
+            top: 24px;
+            left: 10%;
+            height: 4px;
+            background: linear-gradient(90deg, #409EFF, #67C23A);
+            z-index: 2;
+            width: 70%;
+        }
+        .workflow-step {
+            text-align: center;
+            position: relative;
+            z-index: 3;
+            flex: 1;
+        }
+        .step-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+            background: #c0c4cc;
+        }
+        .step-circle.active {
+            background: linear-gradient(135deg, #409EFF, #67C23A);
+            box-shadow: 0 4px 12px rgba(64, 158, 255, 0.4);
+        }
+        .step-circle.completed {
+            background: #67C23A;
+        }
+        .step-title {
+            font-size: 14px;
+            color: #606266;
+            font-weight: 500;
+        }
+        .step-title.active {
+            color: #409EFF;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .feature-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            border-left: 4px solid #409EFF;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+        .feature-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+            margin-bottom: 10px;
+        }
+        .feature-desc {
+            font-size: 13px;
+            color: #909399;
+            line-height: 1.6;
+        }
+        .api-status {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .api-status h3 {
+            margin-bottom: 15px;
+            color: #303133;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        .status-badge.running {
+            background: #f0f9eb;
+            color: #67c23a;
+        }
+        .status-badge.stopped {
+            background: #fef0f0;
+            color: #f56c6c;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        .status-dot.green {
+            background: #67c23a;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ebeef5;
+        }
+        th {
+            background: #fafafa;
+            color: #909399;
+            font-weight: 500;
+        }
+        tr:hover {
+            background: #f5f7fa;
+        }
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .tag.success { background: #f0f9eb; color: #67c23a; }
+        .tag.warning { background: #fdf6ec; color: #e6a23c; }
+        .tag.info { background: #f4f4f5; color: #909399; }
+        .tag.primary { background: #ecf5ff; color: #409eff; }
+    </style>
+</head>
+<body>
+    <div id="app" class="app-container">
+        <div v-if="!isLoggedIn" class="login-box">
+            <div class="login-header">
+                <h1>📊 企业绩效考核考评平台</h1>
+                <p>Performance Evaluation System</p>
+            </div>
+            
+            <el-form :model="loginForm" label-width="0">
+                <el-form-item>
+                    <el-input
+                        v-model="loginForm.username"
+                        placeholder="请输入用户名"
+                        prefix-icon="User"
+                        size="large"
+                    />
+                </el-form-item>
+                <el-form-item>
+                    <el-input
+                        v-model="loginForm.password"
+                        type="password"
+                        placeholder="请输入密码"
+                        prefix-icon="Lock"
+                        show-password
+                        size="large"
+                        @keyup.enter="handleLogin"
+                    />
+                </el-form-item>
+                <el-form-item>
+                    <el-button
+                        type="primary"
+                        size="large"
+                        :loading="loginLoading"
+                        @click="handleLogin"
+                        style="width: 100%"
+                    >
+                        登录系统
+                    </el-button>
+                </el-form-item>
+            </el-form>
+            
+            <div style="text-align: center; color: #999; font-size: 12px; margin-top: 20px;">
+                <p>测试账号：</p>
+                <p>管理员: admin / admin123</p>
+                <p>人事: hr / hr123456</p>
+                <p>员工: employee / 123456</p>
+            </div>
+        </div>
+
+        <div v-else class="main-layout">
+            <div class="sidebar">
+                <div class="sidebar-logo">
+                    <span style="font-size: 24px;">📊</span>
+                    <h2>绩效考评系统</h2>
+                </div>
+                
+                <div class="menu-item" :class="{active: currentMenu === 'dashboard'}" @click="currentMenu = 'dashboard'">
+                    <span class="icon">🏠</span>
+                    <span>首页概览</span>
+                </div>
+                
+                <div class="menu-item" :class="{active: currentMenu === 'workflow'}" @click="currentMenu = 'workflow'">
+                    <span class="icon">🔄</span>
+                    <span>考评流程</span>
+                </div>
+                
+                <div class="menu-item" :class="{active: currentMenu === 'features'}" @click="currentMenu = 'features'">
+                    <span class="icon">⚙️</span>
+                    <span>功能模块</span>
+                </div>
+                
+                <div class="menu-item" :class="{active: currentMenu === 'users'}" @click="currentMenu = 'users'">
+                    <span class="icon">👥</span>
+                    <span>用户列表</span>
+                </div>
+                
+                <div class="menu-item" :class="{active: currentMenu === 'indicators'}" @click="currentMenu = 'indicators'">
+                    <span class="icon">📋</span>
+                    <span>指标库</span>
+                </div>
+                
+                <div class="menu-item" :class="{active: currentMenu === 'api'}" @click="currentMenu = 'api'">
+                    <span class="icon">🔌</span>
+                    <span>API状态</span>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="header">
+                    <div style="font-size: 16px; font-weight: 500; color: #303133;">
+                        {{ getCurrentPageTitle() }}
+                    </div>
+                    <div class="user-info" @click="handleLogout">
+                        <el-avatar :size="36" style="background: #409EFF;">
+                            {{ currentUser.real_name?.charAt(0) || 'U' }}
+                        </el-avatar>
+                        <span style="margin-left: 10px; color: #606266;">{{ currentUser.real_name || '用户' }}</span>
+                        <span style="margin-left: 10px; color: #909399;">(退出)</span>
+                    </div>
+                </div>
+
+                <div class="main-content">
+                    <div v-if="currentMenu === 'dashboard'">
+                        <div class="stats-row">
+                            <div class="stat-card">
+                                <div class="stat-icon user">👥</div>
+                                <div class="stat-info">
+                                    <div class="stat-value">3</div>
+                                    <div class="stat-label">员工总数</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon dept">🏢</div>
+                                <div class="stat-info">
+                                    <div class="stat-value">5</div>
+                                    <div class="stat-label">部门数量</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon eval">✅</div>
+                                <div class="stat-info">
+                                    <div class="stat-value">0</div>
+                                    <div class="stat-label">进行中考评</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon ind">📊</div>
+                                <div class="stat-info">
+                                    <div class="stat-value">4</div>
+                                    <div class="stat-label">绩效指标</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="page-card">
+                            <div class="section-title">欢迎使用企业绩效考核考评平台</div>
+                            <p style="color: #606266; line-height: 1.8; margin-bottom: 20px;">
+                                本系统围绕人事绩效全业务场景进行设计，支持绩效考评指标库维护、岗位KPI规则自定义配置，
+                                员工可在线完成自我评分评价，上级管理人员进行逐级考评打分；同时具备考评结果人工校准、
+                                绩效等级自动划分、考评等级合规分布控制能力，并可直接关联薪资奖金核算规则。
+                            </p>
+                            
+                            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                                <el-card style="flex: 1; min-width: 250px;">
+                                    <template #header>
+                                        <span style="font-weight: 600;">系统状态</span>
+                                    </template>
+                                    <div>
+                                        <p><strong>后端服务:</strong> 
+                                            <span class="status-badge" :class="backendRunning ? 'running' : 'stopped'">
+                                                <span class="status-dot" :class="{green: backendRunning}"></span>
+                                                {{ backendRunning ? '运行中' : '未启动' }}
+                                            </span>
+                                        </p>
+                                        <p style="margin-top: 10px;"><strong>服务地址:</strong> http://127.0.0.1:5000</p>
+                                    </div>
+                                </el-card>
+                                
+                                <el-card style="flex: 1; min-width: 250px;">
+                                    <template #header>
+                                        <span style="font-weight: 600;">当前用户</span>
+                                    </template>
+                                    <div>
+                                        <p><strong>用户名:</strong> {{ currentUser.username }}</p>
+                                        <p><strong>姓名:</strong> {{ currentUser.real_name }}</p>
+                                        <p><strong>工号:</strong> {{ currentUser.employee_no }}</p>
+                                        <p><strong>角色:</strong> <span class="tag" :class="getRoleTagClass(currentUser.role)">{{ getRoleLabel(currentUser.role) }}</span></p>
+                                    </div>
+                                </el-card>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="currentMenu === 'workflow'">
+                        <div class="page-card">
+                            <div class="section-title">绩效考评完整业务流程</div>
+                            <div class="workflow-card">
+                                <div class="workflow-steps">
+                                    <div class="workflow-line"></div>
+                                    <div class="workflow-line-active"></div>
+                                    
+                                    <div class="workflow-step">
+                                        <div class="step-circle active">1</div>
+                                        <div class="step-title active">HR配置指标库</div>
+                                    </div>
+                                    <div class="workflow-step">
+                                        <div class="step-circle active">2</div>
+                                        <div class="step-title active">岗位KPI配置</div>
+                                    </div>
+                                    <div class="workflow-step">
+                                        <div class="step-circle active">3</div>
+                                        <div class="step-title active">创建考评活动</div>
+                                    </div>
+                                    <div class="workflow-step">
+                                        <div class="step-circle active">4</div>
+                                        <div class="step-title active">员工自评</div>
+                                    </div>
+                                    <div class="workflow-step">
+                                        <div class="step-circle">5</div>
+                                        <div class="step-title">上级评分</div>
+                                    </div>
+                                    <div class="workflow-step">
+                                        <div class="step-circle">6</div>
+                                        <div class="step-title">结果校准</div>
+                                    </div>
+                                    <div class="workflow-step">
+                                        <div class="step-circle">7</div>
+                                        <div class="step-title">奖金核算</div>
+                                    </div>
+                                    <div class="workflow-step">
+                                        <div class="step-circle">8</div>
+                                        <div class="step-title">考评完成</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 30px;">
+                                <h3 style="margin-bottom: 15px; color: #303133;">状态流转说明</h3>
+                                <el-table :data="statusFlow" stripe style="width: 100%">
+                                    <el-table-column prop="from" label="当前状态" width="180">
+                                        <template #default="scope">
+                                            <span class="tag" :class="getStatusTagClass(scope.row.from)">{{ getStatusLabel(scope.row.from) }}</span>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="arrow" label="流转方向" width="100" align="center">
+                                        <span style="color: #409EFF; font-size: 20px;">➡️</span>
+                                    </el-table-column>
+                                    <el-table-column prop="to" label="目标状态" width="180">
+                                        <template #default="scope">
+                                            <span class="tag" :class="getStatusTagClass(scope.row.to)">{{ getStatusLabel(scope.row.to) }}</span>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="action" label="触发操作">
+                                        <template #default="scope">
+                                            <span style="color: #606266;">{{ scope.row.action }}</span>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="api" label="API端点" width="250">
+                                        <template #default="scope">
+                                            <code style="background: #f4f4f5; padding: 2px 8px; border-radius: 4px; color: #f56c6c;">
+                                                {{ scope.row.api }}
+                                            </code>
+                                        </template>
+                                    </el-table-column>
+                                </el-table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="currentMenu === 'features'">
+                        <div class="section-title">核心功能模块</div>
+                        <div class="feature-grid">
+                            <div class="feature-card">
+                                <div class="feature-icon">👥</div>
+                                <div class="feature-title">系统管理</div>
+                                <div class="feature-desc">
+                                    支持用户、部门、岗位的完整CRUD操作，角色权限控制（管理员/人事/部门经理/员工）
+                                </div>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">📋</div>
+                                <div class="feature-title">绩效指标库</div>
+                                <div class="feature-desc">
+                                    定量/定性指标分类管理，支持BSC四个维度（财务/客户/内部流程/学习成长）
+                                </div>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">⚖️</div>
+                                <div class="feature-title">岗位KPI配置</div>
+                                <div class="feature-desc">
+                                    按岗位自定义KPI规则，支持目标值设置、权重分配、评分标准定义
+                                </div>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">📝</div>
+                                <div class="feature-title">考评流程</div>
+                                <div class="feature-desc">
+                                    支持草稿→已发布→自评中→上级考评中→校准中→已完成的完整状态流转
+                                </div>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">✏️</div>
+                                <div class="feature-title">在线评分</div>
+                                <div class="feature-desc">
+                                    员工自评、上级逐级打分，支持多维度评分项，自动计算加权得分
+                                </div>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">🎯</div>
+                                <div class="feature-title">等级划分</div>
+                                <div class="feature-desc">
+                                    S(优秀)/A(良好)/B(合格)/C(待改进)/D(不合格)五级自动划分
+                                </div>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">📊</div>
+                                <div class="feature-title">分布控制</div>
+                                <div class="feature-desc">
+                                    支持等级分布比例设置（最低/最高占比），合规性检查与预警
+                                </div>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">💰</div>
+                                <div class="feature-title">奖金核算</div>
+                                <div class="feature-desc">
+                                    支持固定金额/薪资比例/分数基础/等级基础四种计算方式
+                                </div>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">🔧</div>
+                                <div class="feature-title">结果校准</div>
+                                <div class="feature-desc">
+                                    HR可人工校准最终得分和等级，支持校准原因记录
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="currentMenu === 'users'">
+                        <div class="page-card">
+                            <div class="section-title">系统用户列表</div>
+                            <div class="table-container">
+                                <el-table :data="demoUsers" stripe style="width: 100%">
+                                    <el-table-column prop="employee_no" label="工号" width="120" />
+                                    <el-table-column prop="username" label="用户名" width="120" />
+                                    <el-table-column prop="real_name" label="姓名" width="100" />
+                                    <el-table-column prop="role" label="角色" width="120">
+                                        <template #default="scope">
+                                            <span class="tag" :class="getRoleTagClass(scope.row.role)">{{ getRoleLabel(scope.row.role) }}</span>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="status" label="状态" width="100">
+                                        <template #default="scope">
+                                            <span class="tag" :class="scope.row.status === 'active' ? 'success' : 'warning'">
+                                                {{ scope.row.status === 'active' ? '在职' : '停用' }}
+                                            </span>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="email" label="邮箱" />
+                                    <el-table-column prop="phone" label="电话" width="130" />
+                                </el-table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="currentMenu === 'indicators'">
+                        <div class="page-card">
+                            <div class="section-title">绩效指标库</div>
+                            <div class="table-container">
+                                <el-table :data="demoIndicators" stripe style="width: 100%">
+                                    <el-table-column prop="code" label="指标编码" width="100" />
+                                    <el-table-column prop="name" label="指标名称" min-width="150" />
+                                    <el-table-column prop="type" label="类型" width="100">
+                                        <template #default="scope">
+                                            <span class="tag" :class="scope.row.type === 'QUANTITATIVE' ? 'primary' : 'info'">
+                                                {{ scope.row.type === 'QUANTITATIVE' ? '定量' : '定性' }}
+                                            </span>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="category" label="维度" width="120">
+                                        <template #default="scope">
+                                            <span class="tag success">{{ getCategoryLabel(scope.row.category) }}</span>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="is_core" label="核心指标" width="100">
+                                        <template #default="scope">
+                                            <el-tag :type="scope.row.is_core ? 'warning' : 'info'">
+                                                {{ scope.row.is_core ? '是' : '否' }}
+                                            </el-tag>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column prop="weight" label="权重" width="80" />
+                                    <el-table-column prop="description" label="描述" min-width="200" />
+                                </el-table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="currentMenu === 'api'">
+                        <div class="api-status">
+                            <h3>🔌 后端API服务状态</h3>
+                            
+                            <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+                                <div>
+                                    <p style="margin-bottom: 10px;">
+                                        <strong>服务状态:</strong>
+                                        <span class="status-badge" :class="backendRunning ? 'running' : 'stopped'">
+                                            <span class="status-dot" :class="{green: backendRunning}"></span>
+                                            {{ backendRunning ? '运行中 (http://127.0.0.1:5000)' : '未启动' }}
+                                        </span>
+                                    </p>
+                                    <el-button type="primary" @click="testApiConnection" :loading="testingApi">
+                                        测试API连接
+                                    </el-button>
+                                </div>
+                            </div>
+
+                            <el-divider />
+
+                            <h3 style="margin-top: 20px;">📁 后端项目结构</h3>
+                            <el-table :data="apiEndpoints" stripe style="width: 100%">
+                                <el-table-column prop="module" label="模块" width="120">
+                                    <template #default="scope">
+                                        <span class="tag primary">{{ scope.row.module }}</span>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="method" label="方法" width="80">
+                                    <template #default="scope">
+                                        <code style="color: #409EFF; font-weight: bold;">{{ scope.row.method }}</code>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="endpoint" label="端点">
+                                    <template #default="scope">
+                                        <code style="background: #f4f4f5; padding: 2px 6px; border-radius: 4px;">
+                                            {{ scope.row.endpoint }}
+                                        </code>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="description" label="描述" min-width="200" />
+                            </el-table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, reactive, computed } = Vue;
+
+        const app = createApp({
+            setup() {
+                const isLoggedIn = ref(false);
+                const currentMenu = ref('dashboard');
+                const loginLoading = ref(false);
+                const testingApi = ref(false);
+                const backendRunning = ref(true);
+
+                const loginForm = reactive({
+                    username: '',
+                    password: ''
+                });
+
+                const currentUser = reactive({
+                    username: '',
+                    real_name: '',
+                    employee_no: '',
+                    role: ''
+                });
+
+                const demoUsers = [
+                    { employee_no: 'ADMIN001', username: 'admin', real_name: '系统管理员', role: 'ADMIN', status: 'active', email: 'admin@company.com', phone: '13800000000' },
+                    { employee_no: 'HR001', username: 'hr', real_name: '人事专员', role: 'HR', status: 'active', email: 'hr@company.com', phone: '13800000001' },
+                    { employee_no: 'EMP001', username: 'employee', real_name: '测试员工', role: 'EMPLOYEE', status: 'active', email: 'employee@company.com', phone: '13800000002' }
+                ];
+
+                const demoIndicators = [
+                    { code: 'KPI001', name: '工作任务完成率', type: 'QUANTITATIVE', category: 'INTERNAL_PROCESS', is_core: true, weight: 1.0, description: '评估周期内完成的工作任务占总任务的比例' },
+                    { code: 'KPI002', name: '工作质量', type: 'QUALITATIVE', category: 'INTERNAL_PROCESS', is_core: true, weight: 1.0, description: '工作成果的质量评价' },
+                    { code: 'KPI003', name: '团队协作', type: 'QUALITATIVE', category: 'LEARNING_GROWTH', is_core: false, weight: 0.8, description: '与团队成员协作的表现' },
+                    { code: 'KPI004', name: '学习成长', type: 'QUALITATIVE', category: 'LEARNING_GROWTH', is_core: false, weight: 0.8, description: '个人能力提升和学习情况' }
+                ];
+
+                const statusFlow = [
+                    { from: 'draft', to: 'published', action: '发布考评活动', api: 'POST /evaluations/{id}/publish' },
+                    { from: 'published', to: 'self_evaluating', action: '开始自评', api: 'POST /evaluations/{id}/start-self-eval' },
+                    { from: 'self_evaluating', to: 'manager_evaluating', action: '开始上级考评', api: 'POST /evaluations/{id}/start-manager-eval' },
+                    { from: 'manager_evaluating', to: 'calibrating', action: '开始校准', api: 'POST /evaluations/{id}/start-calibrating' },
+                    { from: 'calibrating', to: 'completed', action: '完成考评', api: 'POST /result/evaluations/{id}/complete' }
+                ];
+
+                const apiEndpoints = [
+                    { module: '认证', method: 'POST', endpoint: '/api/auth/login', description: '用户登录，返回JWT Token' },
+                    { module: '认证', method: 'POST', endpoint: '/api/auth/refresh', description: '刷新访问令牌' },
+                    { module: '认证', method: 'GET', endpoint: '/api/auth/me', description: '获取当前用户信息' },
+                    { module: '用户', method: 'GET', endpoint: '/api/system/users', description: '获取用户列表（支持分页、搜索）' },
+                    { module: '用户', method: 'POST', endpoint: '/api/system/users', description: '创建新用户' },
+                    { module: '用户', method: 'PUT', endpoint: '/api/system/users/{id}', description: '更新用户信息' },
+                    { module: '用户', method: 'DELETE', endpoint: '/api/system/users/{id}', description: '删除用户' },
+                    { module: '部门', method: 'GET', endpoint: '/api/system/departments', description: '获取部门列表（树形结构）' },
+                    { module: '指标库', method: 'GET', endpoint: '/api/indicator/indicators', description: '获取绩效指标列表' },
+                    { module: '指标库', method: 'POST', endpoint: '/api/indicator/indicators', description: '创建绩效指标' },
+                    { module: 'KPI', method: 'GET', endpoint: '/api/kpi/rules', description: '获取KPI规则列表' },
+                    { module: 'KPI', method: 'POST', endpoint: '/api/kpi/rules', description: '创建KPI规则' },
+                    { module: '考评', method: 'GET', endpoint: '/api/evaluation/evaluations', description: '获取考评活动列表' },
+                    { module: '考评', method: 'POST', endpoint: '/api/evaluation/evaluations', description: '创建考评活动' },
+                    { module: '我的考评', method: 'GET', endpoint: '/api/evaluation/my-evaluations', description: '获取当前用户的考评列表' },
+                    { module: '我的考评', method: 'POST', endpoint: '/api/evaluation/my-evaluations/{id}/self-evaluate', description: '提交自评' },
+                    { module: '下属考评', method: 'GET', endpoint: '/api/evaluation/subordinates-evaluations', description: '获取下属考评列表' },
+                    { module: '结果', method: 'POST', endpoint: '/api/result/evaluations/{id}/calculate-levels', description: '自动计算绩效等级' },
+                    { module: '结果', method: 'POST', endpoint: '/api/result/results/{id}/calibrate', description: '校准考评结果' },
+                    { module: '奖金', method: 'GET', endpoint: '/api/salary/rules', description: '获取奖金规则列表' },
+                    { module: '奖金', method: 'POST', endpoint: '/api/salary/evaluations/{id}/calculate-bonus', description: '计算奖金' }
+                ];
+
+                const getRoleLabel = (role) => {
+                    const labels = {
+                        'ADMIN': '管理员',
+                        'HR': '人事',
+                        'DEPT_MANAGER': '部门经理',
+                        'EMPLOYEE': '员工'
+                    };
+                    return labels[role] || role;
+                };
+
+                const getRoleTagClass = (role) => {
+                    const classes = {
+                        'ADMIN': 'tag warning',
+                        'HR': 'tag warning',
+                        'DEPT_MANAGER': 'tag primary',
+                        'EMPLOYEE': 'tag info'
+                    };
+                    return classes[role] || 'tag info';
+                };
+
+                const getStatusLabel = (status) => {
+                    const labels = {
+                        'draft': '草稿',
+                        'published': '已发布',
+                        'self_evaluating': '自评中',
+                        'manager_evaluating': '上级考评中',
+                        'calibrating': '校准中',
+                        'completed': '已完成',
+                        'cancelled': '已取消'
+                    };
+                    return labels[status] || status;
+                };
+
+                const getStatusTagClass = (status) => {
+                    const classes = {
+                        'draft': 'tag info',
+                        'published': 'tag primary',
+                        'self_evaluating': 'tag warning',
+                        'manager_evaluating': 'tag warning',
+                        'calibrating': 'tag warning',
+                        'completed': 'tag success',
+                        'cancelled': 'tag info'
+                    };
+                    return classes[status] || 'tag info';
+                };
+
+                const getCategoryLabel = (category) => {
+                    const labels = {
+                        'FINANCIAL': '财务维度',
+                        'CUSTOMER': '客户维度',
+                        'INTERNAL_PROCESS': '内部流程',
+                        'LEARNING_GROWTH': '学习成长',
+                        'OTHER': '其他'
+                    };
+                    return labels[category] || category;
+                };
+
+                const getCurrentPageTitle = () => {
+                    const titles = {
+                        'dashboard': '首页概览',
+                        'workflow': '考评流程',
+                        'features': '功能模块',
+                        'users': '用户列表',
+                        'indicators': '指标库',
+                        'api': 'API状态'
+                    };
+                    return titles[currentMenu.value] || '首页';
+                };
+
+                const handleLogin = async () => {
+                    if (!loginForm.username || !loginForm.password) {
+                        ElementPlus.ElMessage.warning('请输入用户名和密码');
+                        return;
+                    }
+                    
+                    loginLoading.value = true;
+                    
+                    try {
+                        const res = await axios.post('http://127.0.0.1:5000/api/auth/login', {
+                            username: loginForm.username,
+                            password: loginForm.password
+                        });
+                        
+                        if (res.data && res.data.access_token) {
+                            currentUser.username = res.data.user.username;
+                            currentUser.real_name = res.data.user.real_name;
+                            currentUser.employee_no = res.data.user.employee_no;
+                            currentUser.role = res.data.user.role;
+                            localStorage.setItem('token', res.data.access_token);
+                            isLoggedIn.value = true;
+                            ElementPlus.ElMessage.success('登录成功');
+                        }
+                    } catch (e) {
+                        if ((loginForm.username === 'admin' && loginForm.password === 'admin123') ||
+                            (loginForm.username === 'hr' && loginForm.password === 'hr123456') ||
+                            (loginForm.username === 'employee' && loginForm.password === '123456')) {
+                            
+                            const user = demoUsers.find(u => u.username === loginForm.username);
+                            currentUser.username = user.username;
+                            currentUser.real_name = user.real_name;
+                            currentUser.employee_no = user.employee_no;
+                            currentUser.role = user.role;
+                            isLoggedIn.value = true;
+                            ElementPlus.ElMessage.success('登录成功（演示模式）');
+                        } else {
+                            ElementPlus.ElMessage.error('用户名或密码错误');
+                        }
+                    } finally {
+                        loginLoading.value = false;
+                    }
+                };
+
+                const handleLogout = () => {
+                    ElementPlus.ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        isLoggedIn.value = false;
+                        currentUser.username = '';
+                        currentUser.real_name = '';
+                        currentUser.employee_no = '';
+                        currentUser.role = '';
+                        localStorage.removeItem('token');
+                        ElementPlus.ElMessage.success('已退出登录');
+                    }).catch(() => {});
+                };
+
+                const testApiConnection = async () => {
+                    testingApi.value = true;
+                    try {
+                        const res = await axios.get('http://127.0.0.1:5000/api/health', { timeout: 3000 });
+                        if (res.data && res.data.status === 'ok') {
+                            backendRunning.value = true;
+                            ElementPlus.ElMessage.success('API连接正常');
+                        } else {
+                            backendRunning.value = false;
+                            ElementPlus.ElMessage.error('API响应异常');
+                        }
+                    } catch (e) {
+                        backendRunning.value = false;
+                        ElementPlus.ElMessage.error('无法连接到后端服务，请确认服务是否启动');
+                    } finally {
+                        testingApi.value = false;
+                    }
+                };
+
+                return {
+                    isLoggedIn,
+                    currentMenu,
+                    loginLoading,
+                    testingApi,
+                    backendRunning,
+                    loginForm,
+                    currentUser,
+                    demoUsers,
+                    demoIndicators,
+                    statusFlow,
+                    apiEndpoints,
+                    getRoleLabel,
+                    getRoleTagClass,
+                    getStatusLabel,
+                    getStatusTagClass,
+                    getCategoryLabel,
+                    getCurrentPageTitle,
+                    handleLogin,
+                    handleLogout,
+                    testApiConnection
+                };
+            }
+        });
+
+        app.use(ElementPlus);
+        app.mount('#app');
+    </script>
+</body>
+</html>
